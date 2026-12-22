@@ -1,11 +1,9 @@
 
-name: Gerar APK FF CONFIG
+name: Gerar APK Amaya Nexus
 
 on:
-  workflow_dispatch:
   push:
-    branches:
-      - main
+  workflow_dispatch:
 
 jobs:
   build:
@@ -19,16 +17,21 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
       - name: Extrair projeto
-        run: unzip -q FFConfig-Android-Project.zip -d extracted
+        run: unzip FFConfig-Android-Project.zip -d extracted
 
       - name: Compilar APK
-        run: |
-          cd extracted/FFConfig
-          gradle assembleDebug
+        working-directory: extracted/FFConfig
+        run: gradle assembleDebug --refresh-dependencies --no-daemon
 
       - name: Salvar APK
         uses: actions/upload-artifact@v4
         with:
-          name: FF-CONFIG-APK
+          name: Amaya-Nexus-APK
           path: extracted/FFConfig/app/build/outputs/apk/debug/app-debug.apk
